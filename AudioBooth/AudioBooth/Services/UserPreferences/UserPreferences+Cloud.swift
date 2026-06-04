@@ -64,6 +64,7 @@ extension UserPreferences {
     "podcastEpisodeFilter",
     "podcastEpisodeSort",
     "podcastEpisodeSortAscending",
+    "podcastAutoQueueSettings",
     "openPlayerOnLaunch",
     "playbackSpeed",
     "speedPresets",

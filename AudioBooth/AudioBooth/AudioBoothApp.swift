@@ -43,6 +43,7 @@ struct AudioBoothApp: App {
       case .active:
         guard Audiobookshelf.shared.authentication.isAuthenticated else { return }
         SessionManager.shared.syncUnsyncedSessions()
+        Task { await AutoQueueManager.shared.refresh() }
       default:
         break
       }

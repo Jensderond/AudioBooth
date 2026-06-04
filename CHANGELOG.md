@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Podcast auto-queue - Automatically add newly published episodes of a podcast to the top or bottom of the queue, with an optional limit so frequent publishers don't take over the queue
 - Alarm support - Set an alarm to interrupt playback at a specific time or after a duration (thanks @DonQuinleone)
 - Repeat support - Repeat the current book, episode, or chapter during playback
 - Card preferences page - New dedicated preferences page to customize card appearance

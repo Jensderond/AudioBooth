@@ -52,6 +52,7 @@ final class LatestViewModel: LatestView.Model {
 
     do {
       let recentEpisodes = try await libraries.fetchRecentEpisodes()
+      AutoQueueManager.shared.process(recentEpisodes: recentEpisodes)
       episodes = recentEpisodes.map { recent in
         Episode(
           id: recent.episode.id,

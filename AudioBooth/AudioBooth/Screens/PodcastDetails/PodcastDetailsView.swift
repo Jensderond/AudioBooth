@@ -64,6 +64,14 @@ struct PodcastDetailsView: View {
       }
     }
     .toolbar {
+      ToolbarItem(placement: .topBarTrailing) {
+        autoQueueMenu
+      }
+
+      if #available(iOS 26.0, *) {
+        ToolbarSpacer(.fixed, placement: .topBarTrailing)
+      }
+
       if let feedURL = model.feedURL,
         let userType = audiobookshelf.authentication.server?.userType,
         [.root, .admin].contains(userType)
@@ -104,6 +112,47 @@ struct PodcastDetailsView: View {
       }
     }
     .onAppear(perform: model.onAppear)
+  }
+
+  private var autoQueueMenu: some View {
+    Menu {
+      Picker("Auto-Add New Episodes", selection: autoQueuePositionBinding) {
+        ForEach(PodcastAutoQueueSettings.Position.allCases) { position in
+          Text(position.title).tag(position)
+        }
+      }
+
+      if model.autoQueuePosition.isEnabled {
+        Picker("Limit in Queue", selection: autoQueueLimitBinding) {
+          ForEach(PodcastAutoQueueLimit.allCases) { limit in
+            Text(limit.title).tag(limit)
+          }
+        }
+      }
+    } label: {
+      Label("Queue Settings", systemImage: autoQueueMenuIcon)
+    }
+    .tint(.primary)
+  }
+
+  private var autoQueueMenuIcon: String {
+    model.autoQueuePosition.isEnabled
+      ? "text.badge.plus"
+      : "text.line.first.and.arrowtriangle.forward"
+  }
+
+  private var autoQueuePositionBinding: Binding<PodcastAutoQueueSettings.Position> {
+    Binding(
+      get: { model.autoQueuePosition },
+      set: { model.onAutoQueuePositionChanged($0) }
+    )
+  }
+
+  private var autoQueueLimitBinding: Binding<PodcastAutoQueueLimit> {
+    Binding(
+      get: { model.autoQueueLimit },
+      set: { model.onAutoQueueLimitChanged($0) }
+    )
   }
 
   private func scrollToEpisode(id: String?, proxy: ScrollViewProxy) {
@@ -628,6 +677,9 @@ extension PodcastDetailsView {
     var currentlyPlayingEpisodeID: String?
     var isPlaying: Bool
 
+    var autoQueuePosition: PodcastAutoQueueSettings.Position = .off
+    var autoQueueLimit: PodcastAutoQueueLimit = .none
+
     var scrollToEpisodeID: String?
     var highlightedEpisodeID: String?
 
@@ -701,6 +753,8 @@ extension PodcastDetailsView {
     func onPlayEpisode(_ episode: Episode) {}
     func onPlayAllEpisodes() {}
     func onDownloadAllEpisodes() {}
+    func onAutoQueuePositionChanged(_ position: PodcastAutoQueueSettings.Position) {}
+    func onAutoQueueLimitChanged(_ limit: PodcastAutoQueueLimit) {}
     func onFilterChanged(_ filter: EpisodeFilter) {}
     func onSortOptionTapped(_ sort: EpisodeSort) {
       if selectedSort == sort {

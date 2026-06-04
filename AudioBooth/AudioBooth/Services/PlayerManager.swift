@@ -505,6 +505,11 @@ extension PlayerManager {
   }
 }
 
+enum QueuePosition {
+  case top
+  case bottom
+}
+
 extension PlayerManager {
   func addToQueue(_ item: BookActionable) {
     guard item.bookID != current?.id else { return }
@@ -512,10 +517,20 @@ extension PlayerManager {
     queue.append(QueueItem(from: item))
   }
 
-  func addToQueue(_ item: QueueItem) {
+  func addToQueue(_ item: QueueItem, position: QueuePosition = .bottom) {
     guard item.bookID != current?.id else { return }
     guard !queue.contains(where: { $0.bookID == item.bookID }) else { return }
-    queue.append(item)
+    switch position {
+    case .top:
+      queue.insert(item, at: 0)
+    case .bottom:
+      queue.append(item)
+    }
+  }
+
+  /// Number of queued items belonging to the given podcast.
+  func queueCount(forPodcastID podcastID: String) -> Int {
+    queue.filter { $0.podcastID == podcastID }.count
   }
 
   func removeFromQueue(bookID: String) {

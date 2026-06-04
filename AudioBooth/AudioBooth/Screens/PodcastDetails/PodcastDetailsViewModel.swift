@@ -20,8 +20,53 @@ final class PodcastDetailsViewModel: PodcastDetailsView.Model {
     selectedFilter = preferences.podcastEpisodeFilter
     selectedSort = preferences.podcastEpisodeSort
     ascending = preferences.podcastEpisodeSortAscending
+
+    let autoQueue = preferences.podcastAutoQueueSetting(for: podcastID)
+    autoQueuePosition = autoQueue.position
+    autoQueueLimit = PodcastAutoQueueLimit(rawValue: autoQueue.maxInQueue) ?? .none
+
     observePlayer()
     observeDownloadStates()
+  }
+
+  override func onAutoQueuePositionChanged(_ position: PodcastAutoQueueSettings.Position) {
+    autoQueuePosition = position
+
+    var setting = preferences.podcastAutoQueueSetting(for: podcastID)
+    let wasEnabled = setting.position.isEnabled
+    setting.position = position
+
+    // When turning the feature on, capture the newest known episode as the
+    // baseline so only episodes published afterwards are auto-queued.
+    if position.isEnabled && !wasEnabled {
+      setting.baselinePublishedAt = newestKnownPublishedAt() ?? nowMilliseconds
+    }
+
+    preferences.setPodcastAutoQueueSetting(setting, for: podcastID)
+  }
+
+  override func onAutoQueueLimitChanged(_ limit: PodcastAutoQueueLimit) {
+    autoQueueLimit = limit
+
+    var setting = preferences.podcastAutoQueueSetting(for: podcastID)
+    setting.maxInQueue = limit.rawValue
+    preferences.setPodcastAutoQueueSetting(setting, for: podcastID)
+  }
+
+  /// Newest episode publish date currently known to the view model, in
+  /// milliseconds since epoch.
+  private func newestKnownPublishedAt() -> Int64? {
+    if let newest = apiEpisodes.compactMap({ $0.publishedAt }).max() {
+      return newest
+    }
+    return episodes
+      .compactMap { $0.publishedAt }
+      .map { Int64($0.timeIntervalSince1970 * 1000) }
+      .max()
+  }
+
+  private var nowMilliseconds: Int64 {
+    Int64(Date().timeIntervalSince1970 * 1000)
   }
 
   override func onFilterChanged(_ filter: EpisodeFilter) {

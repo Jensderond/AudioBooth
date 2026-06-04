@@ -187,6 +187,9 @@ final class UserPreferences: ObservableObject {
   @AppStorage("smartContinuePlayback")
   var smartContinuePlayback: Bool = true
 
+  @AppStorage("podcastAutoQueueSettings")
+  var podcastAutoQueueSettings: PodcastAutoQueueStore = .init()
+
   @AppStorage("podcastEpisodeFilter")
   var podcastEpisodeFilter: PodcastDetailsView.Model.EpisodeFilter = .all
 
@@ -278,6 +281,26 @@ final class UserPreferences: ObservableObject {
     case "high": volumeLevel = 3.0
     default: break
     }
+  }
+}
+
+extension UserPreferences {
+  /// Returns the auto-queue settings for a podcast, defaulting to a disabled
+  /// configuration when none has been saved.
+  func podcastAutoQueueSetting(for podcastID: String) -> PodcastAutoQueueSettings {
+    podcastAutoQueueSettings.settings[podcastID] ?? PodcastAutoQueueSettings()
+  }
+
+  /// Persists the auto-queue settings for a podcast. Disabled settings with no
+  /// limit are removed entirely to keep the store tidy.
+  func setPodcastAutoQueueSetting(_ setting: PodcastAutoQueueSettings, for podcastID: String) {
+    var store = podcastAutoQueueSettings
+    if setting.position == .off && setting.maxInQueue == 0 {
+      store.settings.removeValue(forKey: podcastID)
+    } else {
+      store.settings[podcastID] = setting
+    }
+    podcastAutoQueueSettings = store
   }
 }
 
